@@ -41,11 +41,13 @@ pub use recordings::Recording;
 pub use versions::{HistoryVersion, Transcript};
 
 const VERSION: u32 = 1;
-const MAX_ENTRIES: usize = 10_000;
-const MAX_TEXT_BYTES: usize = 16 * 1024;
+// An entry that leaves History takes its recording with it, and hextec keeps
+// every recording, so it allows many more and longer entries.
+const MAX_ENTRIES: usize = if crate::hextec::FORK { 200_000 } else { 10_000 };
+const MAX_TEXT_BYTES: usize = if crate::hextec::FORK { 1024 } else { 16 } * 1024;
 const MAX_LABEL_BYTES: usize = 256;
 const MAX_FALLBACK_BYTES: usize = 1_024;
-const MAX_TOTAL_TEXT_BYTES: usize = 16 * 1024 * 1024;
+const MAX_TOTAL_TEXT_BYTES: usize = if crate::hextec::FORK { 256 } else { 16 } * 1024 * 1024;
 const PRUNE_INTERVAL: Duration = Duration::from_secs(60);
 pub const MAX_SEARCH_RESULTS: usize = 200;
 

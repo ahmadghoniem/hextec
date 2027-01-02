@@ -11,6 +11,7 @@ use crate::dictation::context::ContextSnapshot;
 use crate::transcription::hotwords::Hotwords;
 
 use super::custom::CustomProtocol;
+use super::live::LiveSound;
 use super::{RemoteRequest, chosen_variant, failure, log_context_metadata, request_with_context};
 
 /// Where one remote request goes. No Debug implementation: the Custom target
@@ -91,9 +92,38 @@ pub(crate) struct RemoteCapture {
     /// Canonical hotwords pinned at capture start for a hotkey capture;
     /// programmatic captures stay audio-only and carry none.
     pub(super) hotwords: Option<Hotwords>,
+    /// The recording on its way to the server while it is spoken: unasked,
+    /// then open or refused.
+    live: Option<Option<LiveSound>>,
 }
 
 impl RemoteCapture {
+    /// Sends what has been recorded since the last call to a server of the
+    /// person's own, so it can read along. Call it once the capture counts as
+    /// a dictation; the finished clip's text comes from [`Self::take_live`].
+    #[cfg(target_os = "windows")]
+    pub(crate) fn hear(&mut self, capture: &crate::dictation::DictationCapture) {
+        let live = self.live.get_or_insert_with(|| match &self.target {
+            Ok(RemoteTarget::Custom {
+                protocol: CustomProtocol::OpenaiTranscriptions,
+                base_url,
+                provider_id,
+                ..
+            }) if matches!(provider_id.as_str(), "" | "custom") => {
+                LiveSound::start(base_url, provider_id)
+            }
+            _ => None,
+        });
+        if let Some(live) = live {
+            live.feed(capture.recorded_from(live.sent()));
+        }
+    }
+
+    /// The open live dictation, for its finish.
+    #[cfg(target_os = "windows")]
+    pub(crate) fn take_live(&mut self) -> Option<LiveSound> {
+        self.live.take().flatten()
+    }
     #[cfg(target_os = "macos")]
     pub(crate) fn active() -> bool {
         crate::app_settings::runtime_enabled()
@@ -180,6 +210,7 @@ impl RemoteCapture {
             target,
             context,
             hotwords,
+            live: None,
         })
     }
 
@@ -219,6 +250,7 @@ impl RemoteCapture {
             target: Err(failure("test capture")),
             context: PendingContext::default(),
             hotwords: None,
+            live: None,
         }
     }
 

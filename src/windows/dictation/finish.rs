@@ -58,6 +58,13 @@ impl RemoteSlot {
             .submit(request)
     }
 
+    fn stopping(&self) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .stopping
+    }
+
     pub(super) fn stop(&self) {
         let worker = {
             let mut state = self.0.lock().unwrap_or_else(|error| error.into_inner());
@@ -124,10 +131,18 @@ pub(super) struct RemoteSubmission {
 impl PendingTranscription for RemoteSubmission {
     fn wait(self: Box<Self>) -> Result<crate::transcription::engine::Transcribed, String> {
         let Self {
-            capture,
+            mut capture,
             samples,
             remote,
         } = *self;
+        // The server read along while the person spoke, so only the last
+        // part is left. Anything wrong with that sends the whole clip.
+        if let Some(live) = capture.take_live() {
+            match live.finish(&samples, || remote.stopping()) {
+                Ok(transcribed) => return Ok(transcribed),
+                Err(error) => tracing::info!(%error, "sending the whole dictation instead"),
+            }
+        }
         let request = capture.request(samples, crate::dictation::attachment::FINISH_WAIT_CAP)?;
         remote.submit(request)?.wait()
     }

@@ -18,6 +18,8 @@ use crate::transcription::hotwords::Hotwords;
 
 pub(crate) mod capture;
 pub(crate) mod custom;
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub(crate) mod live;
 mod multipart;
 pub(crate) mod opencode;
 mod opencode_http;
@@ -616,6 +618,14 @@ pub(super) fn random_hex_id() -> Result<String, String> {
     Ok(id)
 }
 
+fn pcm16_sample(sample: f32) -> i16 {
+    if sample.is_finite() {
+        (sample.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16
+    } else {
+        0
+    }
+}
+
 pub(super) fn wav_bytes(samples: &[f32]) -> Result<Vec<u8>, String> {
     let mut bytes = Cursor::new(Vec::new());
     {
@@ -628,13 +638,8 @@ pub(super) fn wav_bytes(samples: &[f32]) -> Result<Vec<u8>, String> {
         let mut writer = hound::WavWriter::new(&mut bytes, spec)
             .map_err(|_| "could not encode the remote audio".to_string())?;
         for sample in samples {
-            let sample = if sample.is_finite() {
-                (sample.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16
-            } else {
-                0
-            };
             writer
-                .write_sample(sample)
+                .write_sample(pcm16_sample(*sample))
                 .map_err(|_| "could not encode the remote audio".to_string())?;
         }
         writer

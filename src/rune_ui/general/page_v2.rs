@@ -105,7 +105,7 @@ fn title(group: &str) -> &'static str {
     }
 }
 
-fn row_key(row: &CardRow) -> &str {
+pub(super) fn row_key(row: &CardRow) -> &str {
     match row {
         CardRow::Shown(el) => el.key_ref().unwrap_or(""),
         CardRow::Folding { key, .. } => key,

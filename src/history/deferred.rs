@@ -3,8 +3,9 @@ use super::*;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-// At most 64 MiB queued plus one in-flight recording (also <=64 MiB).
-const MAX_PENDING_AUDIO: usize = 64 * 1024 * 1024;
+// At most 64 MiB queued plus one in-flight recording (also <=64 MiB). hextec's
+// two-hour recording needs more.
+const MAX_PENDING_AUDIO: usize = if crate::hextec::FORK { 1024 } else { 64 } * 1024 * 1024;
 
 #[derive(Default)]
 pub(super) struct Deferred {

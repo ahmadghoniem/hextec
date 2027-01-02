@@ -1,3 +1,12 @@
+# hextec
+
+hextec is a fork of [Hex](https://github.com/anomalyco/hex) for people who run
+their own speech server. It sends your dictation to the server while you talk,
+hides the settings your server takes care of, and never updates itself back to
+Hex. [What is different, and what your server needs](docs/hextec.md).
+
+Everything below is Hex's own README.
+
 # Hex
 
 <a href="https://opencode.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://opencode.ai/brand/badges/opencode-built-with-g-dark-20.svg"><img alt="Built with OpenCode" src="https://opencode.ai/brand/badges/opencode-built-with-g-light-20.svg" height="20" /></picture></a>

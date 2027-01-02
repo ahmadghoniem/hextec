@@ -207,9 +207,12 @@ const MINIMUM_PARAKEET_DURATION: Duration = Duration::from_millis(1500);
 const INITIAL_RECORDING_CAPACITY: Duration = Duration::from_secs(10);
 pub(crate) const PARAKEET_SAMPLE_RATE: u32 = 16_000;
 /// Hard ceiling on one continuous dictation capture (30 minutes / ~115 MB at
-/// 16 kHz `f32`), so a hands-free capture left open cannot grow unboundedly.
-pub const MAX_RECORDING_DURATION: Duration = Duration::from_secs(30 * 60);
-pub const MAX_RECORDING_SAMPLES: usize = PARAKEET_SAMPLE_RATE as usize * 60 * 30;
+/// 16 kHz `f32`; two hours in hextec), so a hands-free capture left open
+/// cannot grow unboundedly.
+const MAX_RECORDING_MINUTES: usize = if crate::hextec::FORK { 120 } else { 30 };
+pub const MAX_RECORDING_DURATION: Duration = Duration::from_secs(MAX_RECORDING_MINUTES as u64 * 60);
+pub const MAX_RECORDING_SAMPLES: usize =
+    PARAKEET_SAMPLE_RATE as usize * 60 * MAX_RECORDING_MINUTES;
 /// A capture whose loudest 30 ms window reaches this level is transcribed, or
 /// handed to the speech detector, because models hallucinate closing phrases
 /// such as "thank you" on silence. Below it the clip's own noise floor decides
@@ -714,7 +717,7 @@ impl Recording {
     }
 
     fn max_source_samples(&self) -> usize {
-        self.source_rate as usize * 60 * 30
+        self.source_rate as usize * 60 * MAX_RECORDING_MINUTES
     }
 
     fn push(&mut self, samples: &[f32]) -> usize {
@@ -1200,7 +1203,7 @@ impl DictationCapture {
     /// 16 kHz audio recorded so far, from `start` in final-clip coordinates.
     /// The resampler's tail is only flushed by finishing, so the clip may end
     /// slightly later than what this has returned.
-    #[cfg(test)]
+    #[cfg(any(test, target_os = "windows"))]
     pub fn recorded_from(&self, start: usize) -> &[f32] {
         let Some(recording) = &self.recording else {
             return &[];

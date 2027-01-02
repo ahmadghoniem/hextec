@@ -100,7 +100,7 @@ impl Feature {
     /// Whether this build has the feature: its audience reaches a dev or
     /// stable build.
     pub fn shipped(self) -> bool {
-        self.audience().reaches(crate::dev_build::is_dev_build())
+        self.audience().reaches(crate::dev_build::is_dev_build()) && crate::hextec::keeps(self)
     }
 
     /// The managed lock that holds this feature off, if any.

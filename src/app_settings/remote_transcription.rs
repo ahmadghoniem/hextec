@@ -19,7 +19,10 @@ pub(crate) fn remote_dictation_available_under(
     settings: &super::AppSettings,
     policy: crate::policy::Policy,
 ) -> bool {
-    crate::labs::Feature::RemoteDictation.enabled_under(settings, policy)
+    let feature = crate::labs::Feature::RemoteDictation;
+    // hextec has no switch for it, so a file that saved it off still has it.
+    (crate::hextec::FORK && policy.labs_lock(feature).is_none())
+        || feature.enabled_under(settings, policy)
 }
 
 /// Whether Labs › Remote dictation is enabled for `settings` in this build,
@@ -317,11 +320,20 @@ impl RemoteTranscriptionBackend {
 
 /// Which features use the selected remote backend. Both default off so an
 /// older file or a fresh install keeps local speech until chosen explicitly.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(default)]
 pub struct RemoteUseFor {
     pub dictation: bool,
     pub annotate: bool,
+}
+
+impl Default for RemoteUseFor {
+    fn default() -> Self {
+        Self {
+            dictation: crate::hextec::FORK,
+            annotate: false,
+        }
+    }
 }
 
 /// The non-secret Console model selection. Empty strings mean no selection;
@@ -397,6 +409,17 @@ pub struct CustomTranscriptionSettings {
 
 impl Default for CustomTranscriptionSettings {
     fn default() -> Self {
+        if crate::hextec::FORK {
+            return Self {
+                protocol: CustomProtocol::OpenaiTranscriptions,
+                provider_id: "custom".into(),
+                base_url: crate::hextec::DEFAULT_SERVER.into(),
+                model_id: crate::hextec::DEFAULT_MODEL.into(),
+                image_input: true,
+                variant: String::new(),
+                extra_body: String::new(),
+            };
+        }
         Self {
             protocol: CustomProtocol::default(),
             provider_id: String::new(),
@@ -444,7 +467,11 @@ pub struct RemoteTranscriptionSettings {
 impl Default for RemoteTranscriptionSettings {
     fn default() -> Self {
         Self {
-            backend: RemoteTranscriptionBackend::Console,
+            backend: if crate::hextec::FORK {
+                RemoteTranscriptionBackend::Custom
+            } else {
+                RemoteTranscriptionBackend::Console
+            },
             use_for: RemoteUseFor::default(),
             console: ConsoleTranscriptionSettings::default(),
             custom: CustomTranscriptionSettings::default(),

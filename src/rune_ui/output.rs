@@ -217,7 +217,9 @@ pub(super) fn pane(ui: &Ui, p: Paint, reduced: bool, layer: &mut Vec<El>) -> El 
     if ui.settings.labs.dictation_style {
         content = content.child(dictation_style(ui, p, layer));
     }
-    content = content.child(cleanup::clean_up_what_i_say(ui, p));
+    if !crate::hextec::server_manages_speech(&ui.settings) {
+        content = content.child(cleanup::clean_up_what_i_say(ui, p));
+    }
     if super::general::chinese::shown(ui) {
         content = content.child(chinese_spacing(ui, p));
     }

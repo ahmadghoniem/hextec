@@ -24,7 +24,12 @@ use crate::transcription::service::{
 };
 
 /// Every recording together stays under this; about 4.5 hours of audio.
-pub const MAX_RECORDING_BYTES: u64 = 512 * 1024 * 1024;
+/// hextec keeps them all.
+pub const MAX_RECORDING_BYTES: u64 = if crate::hextec::FORK {
+    u64::MAX
+} else {
+    512 * 1024 * 1024
+};
 const SAMPLE_RATE: u32 = 16_000;
 const DIRECTORY: &str = "history-audio";
 /// How long one Transcribe again may run, model load included.

@@ -259,6 +259,12 @@ fn basics_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
     if remote_available {
         rows.push(super::picker::remote::general_row(ui, p).into());
     }
+    without_server_rows(ui, rows)
+}
+
+/// Leaves out the rows for what the person's own server does.
+fn without_server_rows(ui: &Ui, mut rows: Vec<CardRow>) -> Vec<CardRow> {
+    rows.retain(|row| !crate::hextec::hides_setting(&ui.settings, page_v2::row_key(row)));
     rows
 }
 
@@ -861,6 +867,7 @@ fn dictation(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
     if ui.platform.caps.os != super::platform::Os::Macos {
         rows.push(speech_engine_row(ui, p, layer));
     }
+    let mut rows = without_server_rows(ui, rows);
     if v2 {
         rows.push(page_v2::indicator_row(ui, p, layer));
         return rows;

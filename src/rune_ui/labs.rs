@@ -535,6 +535,13 @@ fn shown(ui: &Ui) -> Vec<Row> {
     rows(ui)
         .into_iter()
         .filter(|row| row.lab.audience().reaches(crate::dev_build::is_dev_build()))
+        .filter(|row| match row.lab {
+            Lab::Feature(feature) => {
+                crate::hextec::keeps(feature) && crate::hextec::lists(feature)
+            }
+            #[cfg(hex_capture)]
+            Lab::Annotate => true,
+        })
         .collect()
 }
 

@@ -58,7 +58,7 @@ fn main() {
                 println!("cargo:rustc-link-arg=/DELAYLOAD:vulkan-1.dll");
                 println!("cargo:rustc-link-lib=delayimp");
             }
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             embed_windows_resources();
         }
         return;
@@ -344,8 +344,9 @@ fn build_commit(version: &str) {
 }
 
 /// Gives the executable its icon and the "Hex" name Explorer and Task
-/// Manager show, whatever the file is called.
-#[cfg(windows)]
+/// Manager show, whatever the file is called. A Linux host cross-compiles
+/// them with llvm-rc.
+#[cfg(any(windows, target_os = "linux"))]
 fn embed_windows_resources() {
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let output_dir = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());

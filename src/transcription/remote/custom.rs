@@ -21,7 +21,8 @@ use super::sdk_transport::HexTransport;
 use super::secrets::CustomSecrets;
 
 const CANCELLED: &str = "remote transcription was cancelled";
-const MAX_UPLOAD_BYTES: usize = 25 * 1024 * 1024;
+/// Hosted services refuse more than 25 MiB. Your own server sets its own limit.
+const MAX_UPLOAD_BYTES: usize = if crate::hextec::FORK { 1024 } else { 25 } * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -192,7 +193,10 @@ pub(crate) fn transcribe(
         return Err("Deepgram sends audio directly and does not accept a JSON body".into());
     }
     if call.protocol == CustomProtocol::OpenaiTranscriptions && call.wav.len() > MAX_UPLOAD_BYTES {
-        return Err("the recording is too large to upload (limit 25 MiB)".into());
+        return Err(format!(
+            "the recording is too large to upload (limit {} MiB)",
+            MAX_UPLOAD_BYTES / (1024 * 1024)
+        ));
     }
     if call.protocol.is_chat() {
         let _ = image_mime(&call)?;

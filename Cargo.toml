@@ -24,7 +24,7 @@ harness = false
 [build-dependencies]
 cc = "1"
 
-[target.'cfg(windows)'.build-dependencies]
+[target.'cfg(any(windows, target_os = "linux"))'.build-dependencies]
 embed-resource = "3"
 
 [features]

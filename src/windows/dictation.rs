@@ -1142,8 +1142,11 @@ pub fn run(
                     }
                     // Short taps and shortcut chords never reach the model;
                     // the stream starts with the backlog once the hold counts.
-                    if active.feedback_started && active.remote.is_none() {
-                        capture.begin_stream(&engine);
+                    if active.feedback_started {
+                        match &mut active.remote {
+                            Some(remote) => remote.hear(&capture),
+                            None => capture.begin_stream(&engine),
+                        }
                     }
                     if let Some(partial) = capture.report_live_text()
                         && crate::labs::stop_phrase()

@@ -55,6 +55,7 @@ mod dictation;
 mod durable;
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod feedback;
+mod hextec;
 mod history;
 #[cfg(target_os = "macos")]
 mod keyboard;

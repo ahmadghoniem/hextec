@@ -128,6 +128,10 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
             }
         }
     }
+    c.all.retain(|entry| match entry.link {
+        Link::Setting(_, key) => !crate::hextec::hides_setting(&ui.settings, key),
+        _ => true,
+    });
     c.all.extend(labs::search_entries(ui).map(Entry::from));
     c.all
 }
