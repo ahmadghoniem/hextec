@@ -14,6 +14,7 @@ owns the model, the vocabulary, and the cleanup.
 - **Settings your server takes care of are hidden** while dictation uses it:
   speech model, language, speech engine, vocabulary, words on screen, learn
   from corrections, and Clean up what I say.
+- **No button to clear all history.** `hex history clear --yes` still does it.
 - **Labs lists a short set.** `src/hextec.rs` names what stays. The others
   never run, and their saved switches stay as they are.
 - **No self-update.** Hex's updater would replace hextec with Hex.

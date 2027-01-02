@@ -110,6 +110,9 @@ pub(super) fn history_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRo
             .into(),
         );
     }
+    if crate::hextec::hides_setting(&ui.settings, "history-clear-row") {
+        return rows;
+    }
     let (title, confirm) = history::clear_labels(ui);
     let title = if v2 && !ui.history.clear_armed {
         tr("Delete all history")

@@ -48,8 +48,13 @@ pub fn server_manages_speech(settings: &AppSettings) -> bool {
     FORK && crate::app_settings::remote_transcription_enabled(settings)
 }
 
-/// Whether the settings row or search entry `key` is one of those.
+/// Whether the settings row or search entry `key` is hidden: one of those, or
+/// the button that deletes all history, which is too easy to press by accident
+/// (`hex history clear --yes` still does it).
 pub fn hides_setting(settings: &AppSettings, key: &str) -> bool {
+    if key == "history-clear-row" {
+        return FORK;
+    }
     matches!(
         key,
         "transcription"
